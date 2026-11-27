@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Angular
+.angular/
+dist/
+coverage/
+
+# .NET
+bin/
+obj/
+.vs/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
