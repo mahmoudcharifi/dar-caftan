@@ -1,0 +1,69 @@
+
+<section class="featured-section">
+
+  <div class="section-header">
+    <span class="eyebrow">
+      <span class="line"></span>
+      SÉLECTION EXCLUSIVE
+      <span class="line"></span>
+    </span>
+
+    <h2>
+      Nos pièces <span>incontournables</span>
+    </h2>
+
+    <p>
+      Des créations soigneusement sélectionnées pour
+      sublimer chaque occasion.
+    </p>
+  </div>
+
+  <div class="products-grid">
+
+    @for (product of products; track product.id) {
+      <article class="product-card">
+
+        <a
+          class="product-image"
+          [routerLink]="['/products', product.id]"
+        >
+          <img
+            [src]="product.image"
+            [alt]="product.name + ' - DAR CAFTAN'"
+            loading="lazy"
+          />
+
+          <span class="product-label">
+            {{ product.label }}
+          </span>
+
+          <span class="quick-view">
+            Découvrir le produit →
+          </span>
+        </a>
+
+        <div class="product-details">
+          <span class="product-category">
+            {{ product.category }}
+          </span>
+
+          <h3>{{ product.name }}</h3>
+
+          <p class="product-price">
+            Prix sur demande
+          </p>
+        </div>
+
+      </article>
+    }
+
+  </div>
+
+  <div class="section-footer">
+    <a routerLink="/shop">
+      Découvrir toute la collection
+      <span>→</span>
+    </a>
+  </div>
+
+</section>

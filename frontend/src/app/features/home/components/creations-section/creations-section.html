@@ -1,0 +1,63 @@
+
+<section class="creations-section">
+
+  <div class="section-heading">
+    <span class="eyebrow">
+      <span class="line"></span>
+      NOTRE UNIVERS
+      <span class="line"></span>
+    </span>
+
+    <h2>
+      Nos <span>créations</span>
+    </h2>
+
+    <p>
+      Découvrez des pièces uniques qui célèbrent la beauté
+      et l'authenticité de la mode traditionnelle marocaine.
+    </p>
+  </div>
+
+  <div class="categories-grid">
+
+    @for (category of categories; track category.number) {
+      <a
+        class="category-card"
+        [routerLink]="category.link"
+      >
+        <div class="category-image">
+          <img
+            [src]="category.image"
+            [alt]="category.name + ' - DAR CAFTAN'"
+            loading="lazy"
+          />
+
+          <span class="category-number">
+            {{ category.number }}
+          </span>
+
+          <div class="category-overlay">
+            <div class="category-info">
+              <h3>{{ category.name }}</h3>
+              <p>{{ category.description }}</p>
+
+              <span class="discover-link">
+                Découvrir
+                <span class="arrow">→</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </a>
+    }
+
+  </div>
+
+  <div class="section-footer">
+    <a routerLink="/shop">
+      Explorer toutes nos créations
+      <span>→</span>
+    </a>
+  </div>
+
+</section>

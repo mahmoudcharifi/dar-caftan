@@ -1,0 +1,77 @@
+
+<header class="site-header" [class.is-hidden]="isHidden()">
+  <div class="header-container">
+
+    <!-- Brand -->
+    <a class="brand" routerLink="/" (click)="closeMenu()">
+      <span class="brand-name">DAR CAFTAN</span>
+      <span class="brand-subtitle">HAUTE COUTURE MAROCAINE</span>
+    </a>
+
+    <!-- Desktop navigation -->
+    <nav class="desktop-nav" aria-label="Navigation principale">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Accueil
+      </a>
+
+      <a routerLink="/shop" routerLinkActive="active">
+        Boutique
+      </a>
+
+      <a routerLink="/shop">
+        Nos créations
+      </a>
+
+      <a routerLink="/shop">
+        Sur mesure
+      </a>
+    </nav>
+
+    <!-- Actions -->
+    <div class="header-actions">
+      <button class="icon-button" type="button" aria-label="Rechercher">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m16 16 5 5"></path>
+        </svg>
+      </button>
+
+      <a class="cart-link" routerLink="/cart" aria-label="Voir le panier">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6"></path>
+          <circle cx="10" cy="21" r="1"></circle>
+          <circle cx="18" cy="21" r="1"></circle>
+        </svg>
+        <span>Panier</span>
+      </a>
+
+      <button
+        class="menu-toggle"
+        type="button"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-label="Ouvrir le menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+
+
+<!-- Mobile navigation -->
+<nav
+  class="mobile-nav"
+  [class.is-open]="menuOpen()"
+  [attr.aria-hidden]="!menuOpen()"
+  aria-label="Navigation mobile"
+>
+  <a routerLink="/" (click)="closeMenu()" tabindex="0">Accueil</a>
+  <a routerLink="/shop" (click)="closeMenu()" tabindex="0">Boutique</a>
+  <a routerLink="/shop" (click)="closeMenu()" tabindex="0">Nos créations</a>
+  <a routerLink="/shop" (click)="closeMenu()" tabindex="0">Sur mesure</a>
+  <a routerLink="/cart" (click)="closeMenu()" tabindex="0">Mon panier</a>
+</nav>
+
+</header>

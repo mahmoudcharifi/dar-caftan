@@ -1,0 +1,260 @@
+
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.site-header {
+  background: #062d24;
+  color: #f5efe3;
+  border-bottom: 1px solid rgba(216, 181, 106, 0.35);
+  position: relative;
+  background: #062d24;
+  color: #f5efe3;
+  border-bottom: 1px solid rgba(216, 181, 106, 0.35);
+  transform: translateY(0);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.site-header.is-hidden {
+  transform: translateY(-100%);
+}
+
+
+.site-header {
+  background: #062d24;
+  color: #f5efe3;
+  border-bottom: 1px solid rgba(216, 181, 106, 0.35);
+}
+
+.header-container {
+  width: min(100% - 64px, 1440px);
+  min-height: 100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #d8b56a;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: 4px;
+}
+
+.brand-subtitle {
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  color: #f5efe3;
+}
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+
+  a {
+    position: relative;
+    padding: 10px 0;
+    color: #f5efe3;
+    font-size: 13px;
+    letter-spacing: 0.7px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 3px;
+      width: 0;
+      height: 1px;
+      background: #d8b56a;
+      transition: width 0.25s ease;
+    }
+
+    &:hover,
+    &.active {
+      color: #d8b56a;
+    }
+
+    &:hover::after,
+    &.active::after {
+      width: 100%;
+    }
+  }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.icon-button,
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: #d8b56a;
+  cursor: pointer;
+}
+
+.icon-button svg,
+.cart-link svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cart-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #f5efe3;
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #d8b56a;
+  }
+}
+
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+
+  span {
+    width: 23px;
+    height: 1.5px;
+    background: #d8b56a;
+  }
+}
+
+.mobile-nav {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .header-container {
+    width: calc(100% - 40px);
+    min-height: 85px;
+  }
+
+  .desktop-nav {
+    gap: 18px;
+  }
+
+  .desktop-nav a {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 700px) {
+  .header-container {
+    min-height: 78px;
+    gap: 12px;
+  }
+
+  .brand-name {
+    font-size: 21px;
+    letter-spacing: 2.5px;
+  }
+
+  .brand-subtitle {
+    font-size: 7px;
+    letter-spacing: 1.5px;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  .header-actions {
+    gap: 16px;
+  }
+
+  .cart-link span {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+ 
+.mobile-nav {
+  display: flex;
+  flex-direction: column;
+
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 1000;
+
+  padding: 12px 20px 20px;
+  box-sizing: border-box;
+
+  background: #062d24;
+  border-top: 1px solid rgba(216, 181, 106, 0.25);
+  border-bottom: 1px solid rgba(216, 181, 106, 0.35);
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-12px);
+
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.3s ease;
+
+  a {
+    padding: 14px 4px;
+    border-bottom: 1px solid rgba(216, 181, 106, 0.15);
+    color: #f5efe3;
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: #d8b56a;
+    }
+  }
+
+  &.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+}
+
+}
