@@ -1,1 +1,164 @@
-<p>order-tracking works!</p>
+
+<section class="tracking-page">
+
+  <!-- INTRODUCTION -->
+  <header class="tracking-header">
+    <nav class="breadcrumb">
+      <a href="/">Accueil</a>
+      <span>/</span>
+      <span>Suivi de commande</span>
+    </nav>
+
+    <span class="section-eyebrow">RESTEZ INFORMÉ</span>
+
+    <h1>Suivre ma commande</h1>
+
+    <p>
+      Retrouvez à tout moment l'état d'avancement de votre commande
+      DAR CAFTAN.
+    </p>
+  </header>
+
+  <!-- FORMULAIRE DE RECHERCHE -->
+  @if (!order()) {
+    <div class="tracking-card">
+
+      <div class="tracking-icon">
+        <span>⌕</span>
+      </div>
+
+      <h2>Où en est ma commande ?</h2>
+
+      <p class="card-description">
+        Saisissez les informations associées à votre commande
+        pour consulter son statut.
+      </p>
+
+      <form (submit)="$event.preventDefault(); searchOrder()">
+
+        <div class="form-field">
+          <label for="orderNumber">Numéro de commande *</label>
+
+          <input
+            id="orderNumber"
+            type="text"
+            placeholder="Ex. : DC-2026-0001"
+            [value]="orderNumber()"
+            (input)="orderNumber.set($any($event.target).value)"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="phone">Numéro de téléphone *</label>
+
+          <input
+            id="phone"
+            type="tel"
+            placeholder="Ex. : 0612345678"
+            [value]="phone()"
+            (input)="phone.set($any($event.target).value)"
+            autocomplete="tel"
+            required
+          />
+          <small>
+            Utilisez le numéro communiqué lors de votre commande.
+          </small>
+        </div>
+
+        @if (errorMessage()) {
+          <div class="error-message" role="alert">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <button type="submit" class="tracking-button">
+          CONSULTER MA COMMANDE
+        </button>
+
+      </form>
+
+      <div class="tracking-help">
+        <span>✦</span>
+        Vos informations sont utilisées uniquement pour retrouver
+        votre commande.
+      </div>
+
+    </div>
+  }
+
+  <!-- RÉSULTAT DE RECHERCHE -->
+  @if (order(); as result) {
+    <div class="tracking-result">
+
+      <div class="result-header">
+        <div>
+          <span class="section-eyebrow">VOTRE COMMANDE</span>
+          <h2>Commande {{ result.reference }}</h2>
+          <p>Passée le {{ result.orderDate }}</p>
+        </div>
+
+        <span class="status-badge">
+          {{ result.status }}
+        </span>
+      </div>
+
+      <div class="result-divider"></div>
+
+      <h3>Progression de votre commande</h3>
+
+      <div class="tracking-timeline">
+
+        @for (step of result.steps; track step.title; let i = $index) {
+          <div
+            class="timeline-step"
+            [class.completed]="step.completed"
+          >
+
+            <div class="timeline-marker">
+              @if (step.completed) {
+                <span>✓</span>
+              } @else {
+                <span>{{ i + 1 }}</span>
+              }
+            </div>
+
+            <div class="timeline-content">
+              <h4>{{ step.title }}</h4>
+              <p>{{ step.description }}</p>
+
+              @if (step.date) {
+                <span class="timeline-date">{{ step.date }}</span>
+              }
+            </div>
+
+          </div>
+        }
+
+      </div>
+
+      <div class="result-footer">
+        <p>
+          Merci d'avoir choisi DAR CAFTAN.
+          Nous vous remercions pour votre confiance.
+        </p>
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="resetSearch()"
+        >
+          EFFECTUER UNE AUTRE RECHERCHE
+        </button>
+      </div>
+
+    </div>
+  }
+
+  <!-- RETOUR À LA BOUTIQUE -->
+  <div class="tracking-back">
+    <a href="/shop">← Retour à la boutique</a>
+  </div>
+
+</section>

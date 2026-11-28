@@ -71,7 +71,15 @@
   <a routerLink="/shop" (click)="closeMenu()" tabindex="0">Boutique</a>
   <a routerLink="/shop" (click)="closeMenu()" tabindex="0">Nos créations</a>
   <a routerLink="/shop" (click)="closeMenu()" tabindex="0">Sur mesure</a>
-  <a routerLink="/cart" (click)="closeMenu()" tabindex="0">Mon panier</a>
+  <a routerLink="/cart" class="cart-link">
+  <span>Panier</span>
+
+  @if (cartCount() > 0) {
+    <span class="cart-count">
+      {{ cartCount() }}
+    </span>
+  }
+</a>
 </nav>
 
 </header>

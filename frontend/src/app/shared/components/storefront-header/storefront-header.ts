@@ -1,6 +1,8 @@
 
-import { Component, HostListener, signal } from '@angular/core';
+import { Component, HostListener, signal , inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { CartService } from '../../../core/services/cart';
+
 
 @Component({
   selector: 'app-storefront-header',
@@ -12,6 +14,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 export class StorefrontHeader {
   readonly menuOpen = signal(false);
   readonly isHidden = signal(false);
+  readonly cartCount = inject(CartService).totalItems;
 
   private lastScrollY = 0;
 

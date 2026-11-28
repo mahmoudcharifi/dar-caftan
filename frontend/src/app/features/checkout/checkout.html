@@ -1,1 +1,293 @@
-<p>checkout works!</p>
+
+<section class="checkout-page">
+
+  <!-- En-tête -->
+  <header class="checkout-header">
+    <nav class="breadcrumb">
+      <a routerLink="/">Accueil</a>
+      <span>/</span>
+      <a routerLink="/cart">Mon panier</a>
+      <span>/</span>
+      <span>Commande</span>
+    </nav>
+
+    <span class="section-eyebrow">DERNIÈRE ÉTAPE</span>
+    <h1>Finaliser ma commande</h1>
+    <p>Quelques informations pour préparer votre livraison.</p>
+  </header>
+
+  @if (items().length === 0) {
+
+    <div class="empty-checkout">
+      <span class="empty-icon">♡</span>
+      <h2>Votre panier est vide</h2>
+      <p>Ajoutez des créations à votre panier avant de passer commande.</p>
+      <a routerLink="/shop" class="primary-button">
+        Découvrir la collection
+      </a>
+    </div>
+
+  } @else {
+
+    @if (orderPrepared()) {
+      <div class="prepared-message">
+        <span class="success-icon">✓</span>
+        <span class="section-eyebrow">DEMANDE PRÉPARÉE</span>
+        <h2>Merci {{ customer.firstName }} !</h2>
+        <p>
+          Vos informations et votre sélection sont prêtes.
+          La confirmation définitive de votre commande sera disponible
+          après connexion au système de gestion des commandes.
+        </p>
+        <a routerLink="/shop" class="primary-button">
+          Continuer mes achats
+        </a>
+      </div>
+    } @else {
+
+      <form
+        #checkoutForm="ngForm"
+        (ngSubmit)="submitOrder(checkoutForm)"
+        class="checkout-layout"
+      >
+
+        <!-- FORMULAIRE CLIENT -->
+        <div class="checkout-form-column">
+
+          <section class="form-section">
+            <div class="section-heading">
+              <span class="step-number">01</span>
+              <div>
+                <h2>Informations personnelles</h2>
+                <p>Vos coordonnées pour vous contacter.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+
+              <div class="form-field">
+                <label for="firstName">Prénom *</label>
+                <input
+                  id="firstName"
+                  type="text"
+                  name="firstName"
+                  [(ngModel)]="customer.firstName"
+                  required
+                  minlength="2"
+                  placeholder="Votre prénom"
+                  #firstName="ngModel"
+                />
+                @if (firstName.invalid && firstName.touched) {
+                  <small class="field-error">Veuillez saisir votre prénom.</small>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="lastName">Nom *</label>
+                <input
+                  id="lastName"
+                  type="text"
+                  name="lastName"
+                  [(ngModel)]="customer.lastName"
+                  required
+                  minlength="2"
+                  placeholder="Votre nom"
+                  #lastName="ngModel"
+                />
+                @if (lastName.invalid && lastName.touched) {
+                  <small class="field-error">Veuillez saisir votre nom.</small>
+                }
+              </div>
+
+              <div class="form-field full-width">
+                <label for="phone">Numéro de téléphone *</label>
+                <input
+                  id="phone"
+                  type="tel"
+                  name="phone"
+                  [(ngModel)]="customer.phone"
+                  required
+                  pattern="^(\\+212|0)([5-7])[0-9]{8}$"
+                  placeholder="Ex. : 0612345678"
+                  #phone="ngModel"
+                />
+                @if (phone.invalid && phone.touched) {
+                  <small class="field-error">
+                    Saisissez un numéro marocain valide.
+                  </small>
+                }
+              </div>
+
+            </div>
+          </section>
+
+          <!-- ADRESSE -->
+          <section class="form-section">
+            <div class="section-heading">
+              <span class="step-number">02</span>
+              <div>
+                <h2>Adresse de livraison</h2>
+                <p>Où souhaitez-vous recevoir votre commande ?</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+
+              <div class="form-field full-width">
+                <label for="city">Ville *</label>
+                <select
+                  id="city"
+                  name="city"
+                  [(ngModel)]="customer.city"
+                  required
+                  #city="ngModel"
+                >
+                  <option value="" disabled>Choisissez votre ville</option>
+                  @for (cityName of cities; track cityName) {
+                    <option [value]="cityName">{{ cityName }}</option>
+                  }
+                </select>
+                @if (city.invalid && city.touched) {
+                  <small class="field-error">Veuillez choisir une ville.</small>
+                }
+              </div>
+
+              <div class="form-field full-width">
+                <label for="address">Adresse complète *</label>
+                <textarea
+                  id="address"
+                  name="address"
+                  [(ngModel)]="customer.address"
+                  required
+                  minlength="8"
+                  rows="3"
+                  placeholder="Quartier, rue, numéro, immeuble..."
+                  #address="ngModel"
+                ></textarea>
+                @if (address.invalid && address.touched) {
+                  <small class="field-error">
+                    Veuillez saisir une adresse complète.
+                  </small>
+                }
+              </div>
+
+              <div class="form-field full-width">
+                <label for="postalCode">Code postal (facultatif)</label>
+                <input
+                  id="postalCode"
+                  type="text"
+                  name="postalCode"
+                  [(ngModel)]="customer.postalCode"
+                  placeholder="Code postal"
+                />
+              </div>
+
+              <div class="form-field full-width">
+                <label for="notes">Instructions de livraison (facultatif)</label>
+                <textarea
+                  id="notes"
+                  name="notes"
+                  [(ngModel)]="customer.notes"
+                  rows="3"
+                  placeholder="Informations complémentaires pour le livreur..."
+                ></textarea>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- PAIEMENT -->
+          <section class="form-section payment-section">
+            <div class="section-heading">
+              <span class="step-number">03</span>
+              <div>
+                <h2>Mode de paiement</h2>
+                <p>Un paiement simple et sécurisé.</p>
+              </div>
+            </div>
+
+            <div class="payment-method">
+              <span class="payment-radio"></span>
+              <div>
+                <strong>Paiement à la livraison</strong>
+                <p>Réglez votre commande à sa réception.</p>
+              </div>
+              <span class="payment-tag">COD</span>
+            </div>
+          </section>
+
+          <p class="required-note">* Champs obligatoires</p>
+
+        </div>
+
+        <!-- RÉCAPITULATIF -->
+        <aside class="order-summary">
+
+          <h2>Votre commande</h2>
+          <p class="summary-count">{{ totalItems() }} article(s)</p>
+
+          <div class="summary-products">
+
+            @for (item of items(); track item.slug + item.size + item.color) {
+              <div class="summary-product">
+
+                <div class="summary-image">
+                  <img [src]="item.image" [alt]="item.name" />
+                  <span>{{ item.quantity }}</span>
+                </div>
+
+                <div class="summary-product-info">
+                  <strong>{{ item.name }}</strong>
+                  <span>Taille : {{ item.size }}</span>
+                  <span>Couleur : {{ item.color }}</span>
+                </div>
+
+              </div>
+            }
+
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-line">
+            <span>Articles</span>
+            <strong>{{ totalItems() }}</strong>
+          </div>
+
+          <div class="summary-line">
+            <span>Livraison</span>
+            <strong>À confirmer</strong>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-total">
+            <span>Total</span>
+            <strong>Prix sur demande</strong>
+          </div>
+
+          <p class="summary-note">
+            Le prix définitif et les frais de livraison seront confirmés
+            avant la validation définitive.
+          </p>
+
+          <button type="submit" class="confirm-button">
+            Préparer ma demande
+          </button>
+
+          <p class="terms-note">
+            En poursuivant, vous confirmez l'exactitude des informations saisies.
+          </p>
+
+          <a routerLink="/cart" class="back-to-cart">
+            ← Retour au panier
+          </a>
+
+        </aside>
+
+      </form>
+    }
+
+  }
+
+</section>

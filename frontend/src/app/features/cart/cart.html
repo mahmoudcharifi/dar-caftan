@@ -1,1 +1,182 @@
-<p>cart works!</p>
+
+<section class="cart-page">
+
+  <!-- En-tête -->
+  <div class="cart-header">
+    <div class="breadcrumb">
+      <a routerLink="/">Accueil</a>
+      <span>/</span>
+      <span>Mon panier</span>
+    </div>
+
+    <span class="section-eyebrow">VOTRE SÉLECTION</span>
+    <h1>Mon panier</h1>
+    <p>Retrouvez vos créations préférées avant de finaliser votre commande.</p>
+  </div>
+
+  @if (items().length > 0) {
+
+    <div class="cart-content">
+
+      <!-- Liste des articles -->
+      <div class="cart-items-section">
+
+        <div class="cart-list-header">
+          <span>Articles ({{ totalItems() }})</span>
+
+          <button
+            type="button"
+            class="clear-cart-button"
+            (click)="clearCart()"
+          >
+            Vider le panier
+          </button>
+        </div>
+
+        <div class="cart-items">
+
+          @for (item of items(); track item.slug + item.size + item.color) {
+
+            <article class="cart-item">
+
+              <a
+                class="cart-item-image"
+                [routerLink]="['/products', item.slug]"
+              >
+                <img [src]="item.image" [alt]="item.name" />
+              </a>
+
+              <div class="cart-item-details">
+
+                <span class="item-category">CRÉATION MAROCAINE</span>
+
+                <h2>
+                  <a [routerLink]="['/products', item.slug]">
+                    {{ item.name }}
+                  </a>
+                </h2>
+
+                <p class="item-option">
+                  Taille : <strong>{{ item.size }}</strong>
+                </p>
+
+                <p class="item-option">
+                  Couleur : <strong>{{ item.color }}</strong>
+                </p>
+
+                <div class="cart-item-bottom">
+
+                  <div class="quantity-control">
+                    <button
+                      type="button"
+                      aria-label="Diminuer la quantité"
+                      [disabled]="item.quantity <= 1"
+                      (click)="decreaseQuantity(item)"
+                    >
+                      −
+                    </button>
+
+                    <span>{{ item.quantity }}</span>
+
+                    <button
+                      type="button"
+                      aria-label="Augmenter la quantité"
+                      (click)="increaseQuantity(item)"
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="remove-button"
+                    (click)="removeItem(item)"
+                  >
+                    Supprimer
+                  </button>
+
+                </div>
+              </div>
+
+              <div class="item-price">
+                Prix sur demande
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+        <a routerLink="/shop" class="continue-shopping">
+          <span>←</span> Continuer mes achats
+        </a>
+
+      </div>
+
+      <!-- Récapitulatif -->
+      <aside class="cart-summary">
+
+        <h2>Récapitulatif</h2>
+
+        <div class="summary-line">
+          <span>Nombre d'articles</span>
+          <strong>{{ totalItems() }}</strong>
+        </div>
+
+        <div class="summary-line">
+          <span>Livraison</span>
+          <strong>À confirmer</strong>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-total">
+          <span>Total</span>
+          <strong>Prix sur demande</strong>
+        </div>
+
+        <p class="summary-note">
+          Le prix définitif et les frais de livraison seront confirmés
+          lors de la validation de votre commande.
+        </p>
+
+        <a routerLink="/checkout" class="checkout-button">
+          Passer la commande
+        </a>
+
+        <div class="payment-info">
+          <span>✦</span>
+          Paiement à la livraison
+        </div>
+
+      </aside>
+
+    </div>
+
+  } @else {
+
+    <!-- Panier vide -->
+    <div class="empty-cart">
+
+      <div class="empty-cart-icon">
+        <span>♡</span>
+      </div>
+
+      <span class="section-eyebrow">VOTRE PANIER</span>
+
+      <h2>Votre panier est encore vide</h2>
+
+      <p>
+        Découvrez nos créations et trouvez la pièce qui vous correspond.
+      </p>
+
+      <a routerLink="/shop" class="discover-button">
+        Découvrir la collection
+      </a>
+
+    </div>
+
+  }
+
+</section>
