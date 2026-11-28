@@ -1,1 +1,336 @@
-<p>shop works!</p>
+
+<main class="shop-page">
+
+  <!-- =====================================
+       1. SHOP INTRODUCTION
+  ====================================== -->
+
+  <section class="shop-intro">
+
+    <div class="shop-breadcrumb">
+      <a routerLink="/">Accueil</a>
+      <span>/</span>
+      <span>Boutique</span>
+    </div>
+
+    <div class="shop-intro-content">
+      <span class="eyebrow">L'UNIVERS DAR CAFTAN</span>
+
+      <h1>
+        Nos <em>Collections</em>
+      </h1>
+
+      <p>
+        Découvrez une sélection de créations marocaines
+        où tradition, raffinement et élégance contemporaine
+        se rencontrent.
+      </p>
+    </div>
+
+    <div class="shop-intro-footer">
+      <span>HAUTE COUTURE MAROCAINE</span>
+      <span class="intro-line"></span>
+      <span>COLLECTIONS & CRÉATIONS</span>
+    </div>
+
+  </section>
+
+
+  <!-- =====================================
+       2. SHOP BY COLLECTIONS
+  ====================================== -->
+
+  <section class="collections-section">
+
+    <div class="section-heading">
+
+      <div>
+        <span class="eyebrow">EXPLOREZ NOTRE UNIVERS</span>
+        <h2>Shop by Collections</h2>
+      </div>
+
+      <p>
+        Des créations pensées pour révéler
+        votre élégance en chaque occasion.
+      </p>
+
+    </div>
+
+
+    <div class="collections-grid">
+
+      @for (category of categories; track category.value) {
+
+        <button
+          class="collection-card"
+          type="button"
+          (click)="selectCategory(category.value)"
+          [attr.aria-label]="'Découvrir la collection ' + category.name"
+        >
+
+          <div class="collection-image">
+
+            <img
+              [src]="category.image"
+              [alt]="'Collection ' + category.name"
+              loading="lazy"
+            />
+
+            <span class="collection-arrow">↗</span>
+
+          </div>
+
+          <div class="collection-info">
+
+            <h3>{{ category.name }}</h3>
+
+            <span>Découvrir la collection</span>
+
+          </div>
+
+        </button>
+
+      }
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================
+       3. NEW ARRIVALS / PRODUCTS
+  ====================================== -->
+
+  <section class="products-section">
+
+    <div class="section-heading products-heading">
+
+      <div>
+        <span class="eyebrow">SÉLECTION DAR CAFTAN</span>
+        <h2>Nos nouveautés</h2>
+      </div>
+
+      <span class="collection-note">
+        L'élégance dans chaque détail
+      </span>
+
+    </div>
+
+
+    <!-- PRODUCT FILTERS -->
+
+    <div class="category-filters">
+
+      <button
+        type="button"
+        [class.active]="selectedCategory === 'all'"
+        [attr.aria-pressed]="selectedCategory === 'all'"
+        (click)="selectCategory('all')"
+      >
+        Toutes les créations
+      </button>
+
+      @for (category of categories; track category.value) {
+
+        <button
+          type="button"
+          [class.active]="selectedCategory === category.value"
+          [attr.aria-pressed]="selectedCategory === category.value"
+          (click)="selectCategory(category.value)"
+        >
+          {{ category.name }}
+        </button>
+
+      }
+
+    </div>
+
+
+    <!-- PRODUCT COUNT -->
+
+    <div class="products-count">
+      <span>
+        {{ filteredProducts.length }}
+        {{ filteredProducts.length > 1 ? 'créations' : 'création' }}
+      </span>
+    </div>
+
+
+    <!-- PRODUCT GRID -->
+
+    <div class="products-grid">
+
+      @for (product of filteredProducts; track product.id) {
+
+        <article class="product-card">
+
+          <!-- PRODUCT IMAGE -->
+
+          <div class="product-image">
+
+            <img
+              [src]="product.image"
+              [alt]="product.name"
+              loading="lazy"
+            />
+
+
+            <!-- DESKTOP BADGE -->
+
+            <span class="product-label">
+              {{ product.label }}
+            </span>
+
+
+            <!-- DESKTOP FAVORITE -->
+
+            <button
+              type="button"
+              class="favorite-button"
+              [class.is-favorite]="isFavorite(product.id)"
+              [attr.aria-label]="
+                isFavorite(product.id)
+                  ? 'Retirer des favoris'
+                  : 'Ajouter aux favoris'
+              "
+              [attr.aria-pressed]="isFavorite(product.id)"
+              (click)="toggleFavorite(product.id)"
+            >
+
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"
+                />
+              </svg>
+
+            </button>
+
+
+            <!-- DESKTOP PRODUCT DISCOVERY -->
+
+            <a
+              class="product-discover"
+              [routerLink]="['/products', product.slug]"
+            >
+              Découvrir le produit →
+            </a>
+
+          </div>
+
+
+          <!-- MOBILE ACTIONS: OUTSIDE IMAGE -->
+
+          <div class="product-mobile-actions">
+
+            <span class="mobile-product-label">
+              {{ product.label }}
+            </span>
+
+            <button
+              type="button"
+              class="mobile-favorite-button"
+              [class.is-favorite]="isFavorite(product.id)"
+              [attr.aria-label]="
+                isFavorite(product.id)
+                  ? 'Retirer des favoris'
+                  : 'Ajouter aux favoris'
+              "
+              [attr.aria-pressed]="isFavorite(product.id)"
+              (click)="toggleFavorite(product.id)"
+            >
+
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"
+                />
+              </svg>
+
+              <span>
+                {{ isFavorite(product.id) ? 'Favori' : 'Ajouter aux favoris' }}
+              </span>
+
+            </button>
+
+          </div>
+
+
+          <!-- PRODUCT INFORMATION -->
+
+          <div class="product-info">
+
+            <span class="product-category">
+              {{ product.category }}
+            </span>
+
+            <h3>
+              <a [routerLink]="['/products', product.slug]">
+                {{ product.name }}
+              </a>
+            </h3>
+
+            <p class="product-price">
+              Prix sur demande
+            </p>
+
+
+            <!-- ADD TO CART -->
+
+            <button
+              type="button"
+              class="add-cart-button"
+              [class.added]="addedProductId() === product.id"
+              (click)="addToCart(product.id)"
+            >
+
+              @if (addedProductId() === product.id) {
+
+                <span>✓ Ajouté au panier</span>
+
+              } @else {
+
+                <span>Ajouter au panier</span>
+
+                <span class="cart-arrow">→</span>
+
+              }
+
+            </button>
+
+          </div>
+
+        </article>
+
+      }
+
+
+      <!-- EMPTY STATE -->
+
+      @if (filteredProducts.length === 0) {
+
+        <div class="no-products">
+
+          <span>✧</span>
+
+          <h3>Aucune création disponible</h3>
+
+          <p>
+            Nous préparons de nouvelles créations
+            pour enrichir cette collection.
+          </p>
+
+          <button
+            type="button"
+            (click)="selectCategory('all')"
+          >
+            Voir toutes les créations
+          </button>
+
+        </div>
+
+      }
+
+    </div>
+
+  </section>
+
+</main>
