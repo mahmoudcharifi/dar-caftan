@@ -1,0 +1,6 @@
+@DarCaftan.API_HostAddress = http://localhost:5181
+
+GET {{DarCaftan.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
