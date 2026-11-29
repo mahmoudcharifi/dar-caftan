@@ -27,6 +27,10 @@ public class Product
 
     public Category Category { get; set; } = null!;
 
+    public ICollection<ProductVariant> Variants { get; set; } = new List<ProductVariant>();
+
+    public ICollection<ProductImage> Images { get; set; } = new List<ProductImage>();
+    
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public DateTime? UpdatedAt { get; set; }

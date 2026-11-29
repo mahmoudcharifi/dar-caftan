@@ -14,23 +14,35 @@ public class AppDbContext : DbContext
     {
     }
 
+    // ==============================
     // CATALOG
+    // ==============================
+
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
 
+    // ==============================
     // ORDERS
+    // ==============================
+
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<ShippingAddress> ShippingAddresses => Set<ShippingAddress>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
+    // ==============================
     // CUSTOM ORDERS
+    // ==============================
+
     public DbSet<CustomOrderRequest> CustomOrderRequests => Set<CustomOrderRequest>();
     public DbSet<CustomOrderQuote> CustomOrderQuotes => Set<CustomOrderQuote>();
 
+    // ==============================
     // ADMINISTRATION
+    // ==============================
+
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
     public DbSet<OrderStatusHistory> OrderStatusHistories => Set<OrderStatusHistory>();
     public DbSet<ShippingZone> ShippingZones => Set<ShippingZone>();
@@ -40,7 +52,7 @@ public class AppDbContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         // ==============================
-        // CATALOG
+        // CATEGORIES
         // ==============================
 
         modelBuilder.Entity<Category>(entity =>
@@ -55,6 +67,10 @@ public class AppDbContext : DbContext
                 .HasMaxLength(180)
                 .IsRequired();
         });
+
+        // ==============================
+        // PRODUCTS
+        // ==============================
 
         modelBuilder.Entity<Product>(entity =>
         {
@@ -82,6 +98,10 @@ public class AppDbContext : DbContext
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        // ==============================
+        // PRODUCT IMAGES
+        // ==============================
+
         modelBuilder.Entity<ProductImage>(entity =>
         {
             entity.Property(i => i.ImageUrl)
@@ -92,10 +112,14 @@ public class AppDbContext : DbContext
                 .HasMaxLength(255);
 
             entity.HasOne(i => i.Product)
-                .WithMany()
+                .WithMany(p => p.Images)
                 .HasForeignKey(i => i.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
+        // ==============================
+        // PRODUCT VARIANTS
+        // ==============================
 
         modelBuilder.Entity<ProductVariant>(entity =>
         {
@@ -107,13 +131,13 @@ public class AppDbContext : DbContext
             }).IsUnique();
 
             entity.HasOne(v => v.Product)
-                .WithMany()
+                .WithMany(p => p.Variants)
                 .HasForeignKey(v => v.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
         // ==============================
-        // ORDERS
+        // CUSTOMERS
         // ==============================
 
         modelBuilder.Entity<Customer>(entity =>
@@ -134,6 +158,10 @@ public class AppDbContext : DbContext
                 .HasMaxLength(255);
         });
 
+        // ==============================
+        // SHIPPING ADDRESSES
+        // ==============================
+
         modelBuilder.Entity<ShippingAddress>(entity =>
         {
             entity.Property(a => a.City)
@@ -149,6 +177,10 @@ public class AppDbContext : DbContext
                 .HasForeignKey(a => a.CustomerId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
+
+        // ==============================
+        // ORDERS
+        // ==============================
 
         modelBuilder.Entity<Order>(entity =>
         {
@@ -173,6 +205,10 @@ public class AppDbContext : DbContext
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        // ==============================
+        // ORDER ITEMS
+        // ==============================
+
         modelBuilder.Entity<OrderItem>(entity =>
         {
             entity.Property(i => i.UnitPrice).HasPrecision(12, 2);
@@ -185,7 +221,7 @@ public class AppDbContext : DbContext
         });
 
         // ==============================
-        // CUSTOM ORDERS
+        // CUSTOM ORDER REQUESTS
         // ==============================
 
         modelBuilder.Entity<CustomOrderRequest>(entity =>
@@ -201,6 +237,10 @@ public class AppDbContext : DbContext
                 .IsRequired();
         });
 
+        // ==============================
+        // CUSTOM ORDER QUOTES
+        // ==============================
+
         modelBuilder.Entity<CustomOrderQuote>(entity =>
         {
             entity.Property(q => q.ProposedPrice)
@@ -213,7 +253,7 @@ public class AppDbContext : DbContext
         });
 
         // ==============================
-        // ADMINISTRATION
+        // ADMIN USERS
         // ==============================
 
         modelBuilder.Entity<AdminUser>(entity =>
@@ -229,6 +269,10 @@ public class AppDbContext : DbContext
                 .IsRequired();
         });
 
+        // ==============================
+        // ORDER STATUS HISTORY
+        // ==============================
+
         modelBuilder.Entity<OrderStatusHistory>(entity =>
         {
             entity.HasOne(h => h.Order)
@@ -241,6 +285,10 @@ public class AppDbContext : DbContext
                 .HasForeignKey(h => h.AdminUserId)
                 .OnDelete(DeleteBehavior.SetNull);
         });
+
+        // ==============================
+        // SHIPPING ZONES
+        // ==============================
 
         modelBuilder.Entity<ShippingZone>(entity =>
         {
