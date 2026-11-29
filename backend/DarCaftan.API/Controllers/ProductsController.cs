@@ -26,6 +26,7 @@ public class ProductsController : ControllerBase
             .AsNoTracking()
             .Include(p => p.Category)
             .Include(p => p.Variants)
+            .Include(p => p.Images)
             .Where(p => p.IsPublished)
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync();

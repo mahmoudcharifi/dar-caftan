@@ -1,17 +1,22 @@
 
-import { Component, computed, signal , inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
+
 import { CartService } from '../../core/services/cart';
+import { ProductsService } from '../../core/services/products';
+import { Product, ProductVariant } from '../../core/models/product.model';
 
-
-interface Product {
+interface ProductDetail {
   id: number;
   slug: string;
   name: string;
   category: string;
   reference: string;
   description: string;
+  price: number;
   images: string[];
+  variants: ProductVariant[];
   sizes: string[];
   colors: { name: string; hex: string }[];
   label: string;
@@ -20,107 +25,122 @@ interface Product {
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, DecimalPipe],
   templateUrl: './products.html',
   styleUrl: './products.scss',
 })
 export class Products {
 
   private readonly cartService = inject(CartService);
-
-  
-  readonly products: Product[] = [
-    {
-      id: 1,
-      slug: 'caftan-ivoire',
-      name: 'Caftan Ivoire',
-      category: 'Caftans',
-      reference: 'DC-001',
-      description:
-        'Une création raffinée qui célèbre le savoir-faire marocain. Ses finitions délicates et sa silhouette élégante en font une pièce idéale pour vos occasions spéciales.',
-      images: ['/images/product-caftan-ivoire.jpg'],
-      sizes: ['S', 'M', 'L', 'XL'],
-      colors: [
-        { name: 'Ivoire', hex: '#e8dfcc' },
-        { name: 'Champagne', hex: '#c5a36b' },
-      ],
-      label: 'COUP DE CŒUR',
-    },
-    {
-      id: 2,
-      slug: 'takchita-emeraude',
-      name: 'Takchita Émeraude',
-      category: 'Takchitas',
-      reference: 'DC-002',
-      description:
-        'Une takchita élégante inspirée de la tradition marocaine, avec une présence raffinée et des détails soignés.',
-      images: ['/images/product-takchita-emerald.jpg'],
-      sizes: ['S', 'M', 'L', 'XL'],
-      colors: [
-        { name: 'Émeraude', hex: '#07574f' },
-        { name: 'Ivoire', hex: '#e8dfcc' },
-      ],
-      label: 'NOUVEAUTÉ',
-    },
-    {
-      id: 3,
-      slug: 'caftan-champagne',
-      name: 'Caftan Champagne',
-      category: 'Caftans',
-      reference: 'DC-003',
-      description:
-        'Une pièce inspirée de la haute couture marocaine, pensée pour les moments où chaque détail compte.',
-      images: ['/images/product-caftan-champagne.jpg'],
-      sizes: ['S', 'M', 'L', 'XL'],
-      colors: [
-        { name: 'Champagne', hex: '#c5a36b' },
-        { name: 'Ivoire', hex: '#e8dfcc' },
-      ],
-      label: 'ÉLÉGANCE',
-    },
-    {
-      id: 4,
-      slug: 'djellaba-prestige',
-      name: 'Djellaba Prestige',
-      category: 'Djellabas',
-      reference: 'DC-004',
-      description:
-        'Une interprétation élégante de la djellaba marocaine, associant tradition et modernité.',
-      images: ['/images/product-djellaba.jpg'],
-      sizes: ['S', 'M', 'L', 'XL'],
-      colors: [
-        { name: 'Vert', hex: '#07574f' },
-        { name: 'Ivoire', hex: '#e8dfcc' },
-      ],
-      label: 'TRADITION',
-    },
-  ];
+  private readonly productsService = inject(ProductsService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly slug = signal('');
+  readonly product = signal<ProductDetail | null>(null);
+
+  readonly isLoading = signal(true);
+  readonly errorMessage = signal('');
+
   readonly selectedImage = signal(0);
-  readonly selectedSize = signal('M');
+  readonly selectedSize = signal('');
   readonly selectedColor = signal('');
   readonly quantity = signal(1);
 
-  readonly product = computed(
-    () => this.products.find(item => item.slug === this.slug()) ?? null
-  );
-
-  constructor(private route: ActivatedRoute) {
+  constructor() {
     this.route.paramMap.subscribe(params => {
-      this.slug.set(params.get('slug') ?? '');
+      const slug = params.get('slug') ?? '';
 
-      const product = this.products.find(
-        item => item.slug === this.slug()
-      );
-
-      if (product) {
-        this.selectedImage.set(0);
-        this.selectedSize.set(product.sizes[0]);
-        this.selectedColor.set(product.colors[0].name);
-        this.quantity.set(1);
-      }
+      this.slug.set(slug);
+      this.loadProduct(slug);
     });
+  }
+
+  private loadProduct(slug: string): void {
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    this.product.set(null);
+
+    this.productsService.getBySlug(slug).subscribe({
+      next: (data) => {
+        if (!data) {
+          this.isLoading.set(false);
+          return;
+        }
+
+        const product = this.mapProduct(data);
+
+        this.product.set(product);
+
+        this.selectedImage.set(0);
+        this.selectedSize.set(product.sizes[0] ?? '');
+        this.selectedColor.set(product.colors[0]?.name ?? '');
+        this.quantity.set(1);
+
+        this.isLoading.set(false);
+      },
+
+      error: (error) => {
+        console.error('Erreur de chargement du produit :', error);
+
+        this.errorMessage.set(
+          'Impossible de charger ce produit pour le moment.'
+        );
+
+        this.isLoading.set(false);
+      },
+    });
+  }
+
+  private mapProduct(data: Product): ProductDetail {
+    const images = [...(data.images ?? [])]
+      .sort((a, b) => a.displayOrder - b.displayOrder)
+      .map(image => image.imageUrl);
+
+    const variants = (data.variants ?? []).filter(
+      variant => variant.isAvailable
+    );
+
+    const sizes = [...new Set(
+      variants.map(variant => variant.size)
+    )];
+
+    const colorNames = [...new Set(
+      variants.map(variant => variant.color)
+    )];
+
+    const colors = colorNames.map(name => ({
+      name,
+      hex: this.getColorHex(name),
+    }));
+
+    return {
+      id: data.id,
+      slug: data.slug,
+      name: data.name,
+      category: data.categoryName,
+      reference: data.reference,
+      description: data.description,
+      price: data.price,
+      images,
+      variants,
+      sizes,
+      colors,
+      label: 'SÉLECTION DAR CAFTAN',
+    };
+  }
+
+  private getColorHex(color: string): string {
+    const colors: Record<string, string> = {
+      'Ivoire': '#e8dfcc',
+      'Champagne': '#c5a36b',
+      'Émeraude': '#07574f',
+      'Vert': '#07574f',
+      'Noir': '#252525',
+      'Blanc': '#ffffff',
+      'Rouge': '#a83232',
+    };
+
+    return colors[color] ?? '#c5a36b';
   }
 
   selectImage(index: number): void {
@@ -129,14 +149,34 @@ export class Products {
 
   selectSize(size: string): void {
     this.selectedSize.set(size);
+    this.quantity.set(1);
   }
 
   selectColor(color: string): void {
     this.selectedColor.set(color);
+    this.quantity.set(1);
+  }
+
+  getSelectedVariant(): ProductVariant | undefined {
+    const product = this.product();
+
+    if (!product) return undefined;
+
+    return product.variants.find(
+      variant =>
+        variant.size === this.selectedSize() &&
+        variant.color === this.selectedColor()
+    );
   }
 
   increaseQuantity(): void {
-    this.quantity.update(value => value + 1);
+    const variant = this.getSelectedVariant();
+
+    if (!variant) return;
+
+    this.quantity.update(value =>
+      Math.min(value + 1, variant.stockQuantity)
+    );
   }
 
   decreaseQuantity(): void {
@@ -145,17 +185,22 @@ export class Products {
 
   addToCart(): void {
     const product = this.product();
+    const variant = this.getSelectedVariant();
 
-    if (!product) return;
+    if (!product || !variant) return;
+
+    if (variant.stockQuantity < this.quantity()) {
+      return;
+    }
 
     this.cartService.addItem(
       {
         id: product.id,
         slug: product.slug,
         name: product.name,
-        image: product.images[0],
-        size: this.selectedSize(),
-        color: this.selectedColor(),
+        image: product.images[0] ?? '',
+        size: variant.size,
+        color: variant.color,
       },
       this.quantity()
     );

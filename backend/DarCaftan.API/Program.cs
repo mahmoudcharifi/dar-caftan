@@ -1,9 +1,10 @@
+
 using DarCaftan.API.Data;
-using Microsoft.EntityFrameworkCore;
-using CloudinaryDotNet;
 using DarCaftan.API.Configurations;
-using Microsoft.Extensions.Options;
 using DarCaftan.API.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using CloudinaryDotNet;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +21,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // OpenAPI
 builder.Services.AddOpenApi();
 
+// Cloudinary configuration
 builder.Services.Configure<CloudinarySettings>(
     builder.Configuration.GetSection("CloudinarySettings")
 );
@@ -39,13 +41,22 @@ builder.Services.AddSingleton<Cloudinary>(serviceProvider =>
     return new Cloudinary(account);
 });
 
-
 builder.Services.AddScoped<CloudinaryService>();
 
+// CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularFrontend", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
+// Build application
 var app = builder.Build();
-
-
-
 
 // HTTP pipeline
 if (app.Environment.IsDevelopment())
@@ -55,12 +66,13 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseCors("AngularFrontend");
+
 app.UseAuthorization();
 
 app.MapControllers();
 
+// Database connection check
 await DatabaseInitializer.CheckConnectionAsync(app.Services);
 
 app.Run();
-
-

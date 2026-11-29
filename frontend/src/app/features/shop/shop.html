@@ -146,6 +146,22 @@
     </div>
 
 
+    <!-- LOADING STATE -->
+    @if (isLoading()) {
+    <div class="products-loading">
+        Chargement de nos créations...
+    </div>
+    }
+
+    <!-- ERROR STATE -->
+    @if (errorMessage()) {
+    <div class="products-error">
+        {{ errorMessage() }}
+    </div>
+    }
+
+    @if (!isLoading() && !errorMessage()) {
+
     <!-- PRODUCT COUNT -->
 
     <div class="products-count">
@@ -269,7 +285,7 @@
             </h3>
 
             <p class="product-price">
-              Prix sur demande
+            {{ product.price | number:'1.0-2' }} DH
             </p>
 
 
@@ -330,7 +346,7 @@
       }
 
     </div>
-
+    }
   </section>
 
 </main>

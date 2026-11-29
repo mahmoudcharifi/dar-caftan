@@ -1,7 +1,22 @@
 
 <section class="product-page">
 
-  @if (product(); as product) {
+  <!-- ÉTAT DE CHARGEMENT -->
+  @if (isLoading()) {
+
+    <div class="product-loading">
+      Chargement du produit...
+    </div>
+
+  <!-- ÉTAT D'ERREUR -->
+  } @else if (errorMessage()) {
+
+    <div class="product-error">
+      {{ errorMessage() }}
+    </div>
+
+  <!-- PRODUIT CHARGÉ -->
+  } @else if (product(); as product) {
 
     <!-- Fil d'Ariane -->
     <nav class="breadcrumb">
@@ -19,29 +34,47 @@
       <div class="product-gallery">
 
         <div class="main-image">
-          <img
-            [src]="product.images[selectedImage()]"
-            [alt]="product.name"
-          />
+
+          @if (product.images.length > 0) {
+            <img
+              [src]="product.images[selectedImage()]"
+              [alt]="product.name"
+            />
+          } @else {
+            <div class="no-product-image">
+              Image non disponible
+            </div>
+          }
 
           <span class="product-badge">
             {{ product.label }}
           </span>
+
         </div>
 
+        <!-- Miniatures -->
         @if (product.images.length > 1) {
+
           <div class="thumbnail-list">
+
             @for (image of product.images; track image; let i = $index) {
+
               <button
                 type="button"
                 class="thumbnail"
                 [class.active]="selectedImage() === i"
                 (click)="selectImage(i)"
               >
-                <img [src]="image" [alt]="product.name + ' - image ' + (i + 1)" />
+                <img
+                  [src]="image"
+                  [alt]="product.name + ' - image ' + (i + 1)"
+                />
               </button>
+
             }
+
           </div>
+
         }
 
       </div>
@@ -59,9 +92,9 @@
           Référence : {{ product.reference }}
         </p>
 
-        <div class="product-price">
-          Prix sur demande
-        </div>
+        <p class="product-price">
+        {{ product.price | number:'1.0-2' }} DH
+        </p>
 
         <div class="details-divider"></div>
 
@@ -71,13 +104,18 @@
 
         <!-- Tailles -->
         <div class="option-group">
+
           <div class="option-heading">
             <span>Taille</span>
-            <span class="selected-option">{{ selectedSize() }}</span>
+            <span class="selected-option">
+              {{ selectedSize() }}
+            </span>
           </div>
 
           <div class="size-options">
+
             @for (size of product.sizes; track size) {
+
               <button
                 type="button"
                 class="size-button"
@@ -86,19 +124,27 @@
               >
                 {{ size }}
               </button>
+
             }
+
           </div>
+
         </div>
 
         <!-- Couleurs -->
         <div class="option-group">
+
           <div class="option-heading">
             <span>Couleur</span>
-            <span class="selected-option">{{ selectedColor() }}</span>
+            <span class="selected-option">
+              {{ selectedColor() }}
+            </span>
           </div>
 
           <div class="color-options">
+
             @for (color of product.colors; track color.name) {
+
               <button
                 type="button"
                 class="color-button"
@@ -108,17 +154,22 @@
                 [attr.aria-pressed]="selectedColor() === color.name"
                 (click)="selectColor(color.name)"
               ></button>
+
             }
+
           </div>
+
         </div>
 
         <!-- Quantité -->
         <div class="option-group">
+
           <div class="option-heading">
             <span>Quantité</span>
           </div>
 
           <div class="quantity-control">
+
             <button
               type="button"
               aria-label="Diminuer la quantité"
@@ -136,14 +187,18 @@
             >
               +
             </button>
+
           </div>
+
         </div>
 
         <!-- Actions -->
         <div class="product-actions">
+
           <button
             type="button"
             class="add-cart-button"
+            [disabled]="!selectedSize() || !selectedColor()"
             (click)="addToCart()"
           >
             Ajouter au panier
@@ -155,48 +210,68 @@
           >
             Demander une personnalisation
           </button>
+
         </div>
 
         <!-- Informations complémentaires -->
         <div class="product-benefits">
 
           <div class="benefit-item">
+
             <span class="benefit-icon">✦</span>
+
             <div>
               <strong>Savoir-faire marocain</strong>
               <p>Des créations inspirées de notre patrimoine.</p>
             </div>
+
           </div>
 
           <div class="benefit-item">
+
             <span class="benefit-icon">✦</span>
+
             <div>
               <strong>Livraison au Maroc</strong>
               <p>Livraison partout au Maroc.</p>
             </div>
+
           </div>
 
           <div class="benefit-item">
+
             <span class="benefit-icon">✦</span>
+
             <div>
               <strong>Service personnalisé</strong>
               <p>Un accompagnement pour votre commande.</p>
             </div>
+
           </div>
 
         </div>
 
       </div>
+
     </div>
 
   } @else {
 
     <!-- Produit introuvable -->
     <div class="product-not-found">
+
       <span>404</span>
+
       <h1>Produit introuvable</h1>
-      <p>Ce produit n'existe pas ou n'est plus disponible.</p>
-      <a routerLink="/shop">Retourner à la boutique</a>
+
+      <p>
+        Ce produit n'existe pas ou n'est plus disponible.
+      </p>
+
+      <a routerLink="/shop">
+        Retourner à la boutique
+      </a>
+
     </div>
 
   }

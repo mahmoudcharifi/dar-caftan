@@ -18,46 +18,60 @@
     </p>
   </div>
 
-  <div class="products-grid">
+  @if (isLoading()) {
+    <p class="loading-message">Chargement des créations...</p>
+  }
 
-    @for (product of products; track product.id) {
-      <article class="product-card">
+  @if (errorMessage()) {
+    <p class="error-message">{{ errorMessage() }}</p>
+  }
 
-        <a
-          class="product-image"
-          [routerLink]="['/products', product.id]"
-        >
-          <img
-            [src]="product.image"
-            [alt]="product.name + ' - DAR CAFTAN'"
-            loading="lazy"
-          />
+  @if (!isLoading() && !errorMessage()) {
+    <div class="products-grid">
 
-          <span class="product-label">
-            {{ product.label }}
-          </span>
+      @for (product of products(); track product.id) {
+        <article class="product-card">
 
-          <span class="quick-view">
-            Découvrir le produit →
-          </span>
-        </a>
+          <a
+            class="product-image"
+            [routerLink]="['/products', product.slug]"
+          >
+            <img
+              [src]="product.displayImage"
+              [alt]="product.name + ' - DAR CAFTAN'"
+              loading="lazy"
+            />
 
-        <div class="product-details">
-          <span class="product-category">
-            {{ product.category }}
-          </span>
+            <span class="product-label">
+              {{ product.label }}
+            </span>
 
-          <h3>{{ product.name }}</h3>
+            <span class="quick-view">
+              Découvrir le produit →
+            </span>
+          </a>
 
-          <p class="product-price">
-            Prix sur demande
-          </p>
-        </div>
+          <div class="product-details">
+            <span class="product-category">
+              {{ product.categoryName }}
+            </span>
 
-      </article>
-    }
+            <h3>{{ product.name }}</h3>
 
-  </div>
+            <p class="product-price">
+            {{ product.price | number:'1.0-2' }} DH
+            </p>
+          </div>
+
+        </article>
+      }
+
+      @if (products().length === 0) {
+        <p>Aucun produit disponible pour le moment.</p>
+      }
+
+    </div>
+  }
 
   <div class="section-footer">
     <a routerLink="/shop">
