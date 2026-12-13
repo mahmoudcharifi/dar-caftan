@@ -2,6 +2,7 @@
 using DarCaftan.API.Data;
 using DarCaftan.API.DTOs.ProductVariants;
 using DarCaftan.API.Entities.Catalog;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,6 +20,8 @@ public class ProductVariantsController : ControllerBase
     }
 
     // GET: api/products/1/variants
+    // Public
+    [AllowAnonymous]
     [HttpGet("products/{productId:int}/variants")]
     public async Task<ActionResult<IEnumerable<ProductVariantResponseDto>>>
         GetProductVariants(int productId)
@@ -41,6 +44,8 @@ public class ProductVariantsController : ControllerBase
     }
 
     // GET: api/product-variants/1
+    // Public
+    [AllowAnonymous]
     [HttpGet("product-variants/{id:int}")]
     public async Task<ActionResult<ProductVariantResponseDto>>
         GetProductVariant(int id)
@@ -56,11 +61,13 @@ public class ProductVariantsController : ControllerBase
     }
 
     // POST: api/products/1/variants
+    // Admin uniquement
+    [Authorize(Roles = "Admin")]
     [HttpPost("products/{productId:int}/variants")]
     public async Task<ActionResult<ProductVariantResponseDto>>
         CreateProductVariant(
             int productId,
-            CreateProductVariantDto dto)
+            [FromBody] CreateProductVariantDto dto)
     {
         var product = await _context.Products
             .FirstOrDefaultAsync(p => p.Id == productId);
@@ -119,10 +126,12 @@ public class ProductVariantsController : ControllerBase
     }
 
     // PUT: api/product-variants/1
+    // Admin uniquement
+    [Authorize(Roles = "Admin")]
     [HttpPut("product-variants/{id:int}")]
     public async Task<IActionResult> UpdateProductVariant(
         int id,
-        UpdateProductVariantDto dto)
+        [FromBody] UpdateProductVariantDto dto)
     {
         var variant = await _context.ProductVariants
             .FirstOrDefaultAsync(v => v.Id == id);
@@ -172,6 +181,8 @@ public class ProductVariantsController : ControllerBase
     }
 
     // DELETE: api/product-variants/1
+    // Admin uniquement
+    [Authorize(Roles = "Admin")]
     [HttpDelete("product-variants/{id:int}")]
     public async Task<IActionResult> DeleteProductVariant(int id)
     {

@@ -3,6 +3,7 @@ using DarCaftan.API.Data;
 using DarCaftan.API.DTOs.ProductImages;
 using DarCaftan.API.Entities.Catalog;
 using DarCaftan.API.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,6 +24,9 @@ public class ProductImagesController : ControllerBase
         _cloudinaryService = cloudinaryService;
     }
 
+    // POST: api/products/{productId}/images
+    // Admin uniquement
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(5 * 1024 * 1024)]
@@ -99,9 +103,12 @@ public class ProductImagesController : ControllerBase
         );
     }
 
+    // GET: api/products/{productId}/images
+    // Public
+    [AllowAnonymous]
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ProductImageResponseDto>>> GetProductImages(
-    int productId)
+    public async Task<ActionResult<IEnumerable<ProductImageResponseDto>>>
+        GetProductImages(int productId)
     {
         var productExists = await _context.Products
             .AnyAsync(p => p.Id == productId);

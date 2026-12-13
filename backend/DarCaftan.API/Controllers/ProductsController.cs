@@ -2,6 +2,7 @@
 using DarCaftan.API.Data;
 using DarCaftan.API.DTOs.Products;
 using DarCaftan.API.Entities.Catalog;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,6 +20,8 @@ public class ProductsController : ControllerBase
     }
 
     // GET: api/products
+    // Public: consulter les produits publiés
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ProductResponseDto>>> GetProducts()
     {
@@ -35,6 +38,8 @@ public class ProductsController : ControllerBase
     }
 
     // GET: api/products/5
+    // Public: consulter un produit publié
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ProductResponseDto>> GetProduct(int id)
     {
@@ -46,27 +51,49 @@ public class ProductsController : ControllerBase
             .FirstOrDefaultAsync(p => p.Id == id && p.IsPublished);
 
         if (product == null)
-            return NotFound(new { message = "Produit introuvable." });
+        {
+            return NotFound(new
+            {
+                message = "Produit introuvable."
+            });
+        }
 
         return Ok(MapToDto(product));
     }
 
     // POST: api/products
+    // Admin uniquement
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<ProductResponseDto>> CreateProduct(
-        CreateProductDto dto)
+        [FromBody] CreateProductDto dto)
     {
         var categoryExists = await _context.Categories
             .AnyAsync(c => c.Id == dto.CategoryId && c.IsActive);
 
         if (!categoryExists)
-            return BadRequest(new { message = "Catégorie invalide ou inactive." });
+        {
+            return BadRequest(new
+            {
+                message = "Catégorie invalide ou inactive."
+            });
+        }
 
         if (await _context.Products.AnyAsync(p => p.Slug == dto.Slug))
-            return Conflict(new { message = "Ce slug existe déjà." });
+        {
+            return Conflict(new
+            {
+                message = "Ce slug existe déjà."
+            });
+        }
 
         if (await _context.Products.AnyAsync(p => p.Reference == dto.Reference))
-            return Conflict(new { message = "Cette référence existe déjà." });
+        {
+            return Conflict(new
+            {
+                message = "Cette référence existe déjà."
+            });
+        }
 
         var product = new Product
         {
@@ -84,6 +111,7 @@ public class ProductsController : ControllerBase
         };
 
         _context.Products.Add(product);
+
         await _context.SaveChangesAsync();
 
         await _context.Entry(product)
@@ -98,30 +126,52 @@ public class ProductsController : ControllerBase
     }
 
     // PUT: api/products/5
+    // Admin uniquement
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateProduct(
         int id,
-        UpdateProductDto dto)
+        [FromBody] UpdateProductDto dto)
     {
         var product = await _context.Products
             .FirstOrDefaultAsync(p => p.Id == id);
 
         if (product == null)
-            return NotFound(new { message = "Produit introuvable." });
+        {
+            return NotFound(new
+            {
+                message = "Produit introuvable."
+            });
+        }
 
         var categoryExists = await _context.Categories
             .AnyAsync(c => c.Id == dto.CategoryId && c.IsActive);
 
         if (!categoryExists)
-            return BadRequest(new { message = "Catégorie invalide ou inactive." });
+        {
+            return BadRequest(new
+            {
+                message = "Catégorie invalide ou inactive."
+            });
+        }
 
         if (await _context.Products.AnyAsync(
             p => p.Slug == dto.Slug && p.Id != id))
-            return Conflict(new { message = "Ce slug existe déjà." });
+        {
+            return Conflict(new
+            {
+                message = "Ce slug existe déjà."
+            });
+        }
 
         if (await _context.Products.AnyAsync(
             p => p.Reference == dto.Reference && p.Id != id))
-            return Conflict(new { message = "Cette référence existe déjà." });
+        {
+            return Conflict(new
+            {
+                message = "Cette référence existe déjà."
+            });
+        }
 
         product.Name = dto.Name;
         product.Slug = dto.Slug;
@@ -141,6 +191,8 @@ public class ProductsController : ControllerBase
     }
 
     // DELETE: api/products/5
+    // Admin uniquement
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteProduct(int id)
     {
@@ -148,16 +200,21 @@ public class ProductsController : ControllerBase
             .FirstOrDefaultAsync(p => p.Id == id);
 
         if (product == null)
-            return NotFound(new { message = "Produit introuvable." });
+        {
+            return NotFound(new
+            {
+                message = "Produit introuvable."
+            });
+        }
 
         _context.Products.Remove(product);
+
         await _context.SaveChangesAsync();
 
         return NoContent();
     }
 
-
-    
+    // Mapping Entity -> DTO
     private static ProductResponseDto MapToDto(Product product)
     {
         return new ProductResponseDto
@@ -202,6 +259,4 @@ public class ProductsController : ControllerBase
                 .ToList()
         };
     }
-
-
 }
