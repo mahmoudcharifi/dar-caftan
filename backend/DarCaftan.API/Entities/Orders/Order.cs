@@ -1,4 +1,3 @@
-
 namespace DarCaftan.API.Entities.Orders;
 
 public enum OrderStatus
@@ -39,9 +38,11 @@ public class Order
 
     public decimal Subtotal { get; set; }
 
-    public decimal DeliveryFee { get; set; }
+    public decimal? DeliveryFee { get; set; }
 
-    public decimal TotalAmount { get; set; }
+    public bool IsDeliveryFeeConfirmed { get; set; } = false;
+
+    public decimal? TotalAmount { get; set; }
 
     public string? CustomerNotes { get; set; }
 
@@ -52,6 +53,8 @@ public class Order
     public int ShippingAddressId { get; set; }
 
     public ShippingAddress ShippingAddress { get; set; } = null!;
+
+    public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

@@ -190,9 +190,17 @@ public class AppDbContext : DbContext
                 .HasMaxLength(50)
                 .IsRequired();
 
-            entity.Property(o => o.Subtotal).HasPrecision(12, 2);
-            entity.Property(o => o.DeliveryFee).HasPrecision(12, 2);
-            entity.Property(o => o.TotalAmount).HasPrecision(12, 2);
+            entity.Property(o => o.Subtotal)
+                .HasPrecision(12, 2)
+                .IsRequired();
+
+            entity.Property(o => o.DeliveryFee)
+                .HasPrecision(12, 2)
+                .IsRequired(false);
+
+            entity.Property(o => o.TotalAmount)
+                .HasPrecision(12, 2)
+                .IsRequired(false);
 
             entity.HasOne(o => o.Customer)
                 .WithMany()
@@ -215,7 +223,7 @@ public class AppDbContext : DbContext
             entity.Property(i => i.TotalPrice).HasPrecision(12, 2);
 
             entity.HasOne(i => i.Order)
-                .WithMany()
+                .WithMany(o => o.OrderItems)
                 .HasForeignKey(i => i.OrderId)
                 .OnDelete(DeleteBehavior.Cascade);
         });

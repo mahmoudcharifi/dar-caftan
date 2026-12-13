@@ -2,11 +2,12 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CartService, CartItem } from '../../core/services/cart';
+import { DecimalPipe } from '@angular/common';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink , DecimalPipe],
   templateUrl: './cart.html',
   styleUrl: './cart.scss',
 })
@@ -15,6 +16,7 @@ export class Cart {
 
   readonly items = this.cartService.items;
   readonly totalItems = this.cartService.totalItems;
+  readonly totalPrice = this.cartService.totalPrice;
 
   increaseQuantity(item: CartItem): void {
     this.cartService.updateQuantity(

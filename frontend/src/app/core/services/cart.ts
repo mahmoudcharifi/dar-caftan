@@ -9,6 +9,8 @@ export interface CartItem {
   image: string;
   size: string;
   color: string;
+  price: number;
+  stockQuantity: number;
   quantity: number;
 }
 
@@ -23,6 +25,14 @@ export class CartService {
 
   readonly totalItems = computed(() =>
     this.items().reduce((total, item) => total + item.quantity, 0)
+
+  );
+
+  readonly totalPrice = computed(() =>
+    this.items().reduce(
+      (total, item) => total + item.price * item.quantity,
+      0
+    )
   );
 
   constructor() {
@@ -35,6 +45,15 @@ export class CartService {
     item: Omit<CartItem, 'quantity'>,
     quantity: number = 1
   ): void {
+    if (
+      !Number.isFinite(item.price) ||
+      item.price < 0 ||
+      item.stockQuantity <= 0 ||
+      quantity <= 0
+    ) {
+      return;
+    }
+
     const existingItem = this.items().find(
       current =>
         current.slug === item.slug &&
@@ -46,14 +65,25 @@ export class CartService {
       this.items.update(items =>
         items.map(current =>
           current === existingItem
-            ? { ...current, quantity: current.quantity + quantity }
+            ? {
+                ...current,
+                price: item.price,
+                stockQuantity: item.stockQuantity,
+                quantity: Math.min(
+                  current.quantity + quantity,
+                  item.stockQuantity
+                ),
+              }
             : current
         )
       );
     } else {
       this.items.update(items => [
         ...items,
-        { ...item, quantity },
+        {
+          ...item,
+          quantity: Math.min(quantity, item.stockQuantity),
+        },
       ]);
     }
 
@@ -91,7 +121,10 @@ export class CartService {
         item.slug === slug &&
         item.size === size &&
         item.color === color
-          ? { ...item, quantity }
+          ? {
+              ...item,
+              quantity: Math.min(quantity, item.stockQuantity),
+            }
           : item
       )
     );
@@ -112,7 +145,15 @@ export class CartService {
         const parsedCart: CartItem[] = JSON.parse(savedCart);
 
         if (Array.isArray(parsedCart)) {
-          this.items.set(parsedCart);
+          // Les anciens paniers ne contiennent pas encore le prix ni le stock.
+          // On les vide pour éviter d'utiliser des données incomplètes.
+          const isValidCart = parsedCart.every(
+            item =>
+              typeof item.price === 'number' &&
+              typeof item.stockQuantity === 'number'
+          );
+
+          this.items.set(isValidCart ? parsedCart : []);
         }
       }
     } catch (error) {

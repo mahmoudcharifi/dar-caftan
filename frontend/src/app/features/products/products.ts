@@ -183,13 +183,16 @@ export class Products {
     this.quantity.update(value => Math.max(1, value - 1));
   }
 
-  addToCart(): void {
+    addToCart(): void {
     const product = this.product();
     const variant = this.getSelectedVariant();
 
     if (!product || !variant) return;
 
-    if (variant.stockQuantity < this.quantity()) {
+    if (
+      variant.stockQuantity < this.quantity() ||
+      variant.stockQuantity <= 0
+    ) {
       return;
     }
 
@@ -201,6 +204,8 @@ export class Products {
         image: product.images[0] ?? '',
         size: variant.size,
         color: variant.color,
+        price: product.price,
+        stockQuantity: variant.stockQuantity,
       },
       this.quantity()
     );

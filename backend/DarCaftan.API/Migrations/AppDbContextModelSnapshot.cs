@@ -477,9 +477,12 @@ namespace DarCaftan.API.Migrations
                     b.Property<string>("CustomerNotes")
                         .HasColumnType("text");
 
-                    b.Property<decimal>("DeliveryFee")
+                    b.Property<decimal?>("DeliveryFee")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
+
+                    b.Property<bool>("IsDeliveryFeeConfirmed")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("OrderNumber")
                         .IsRequired()
@@ -502,7 +505,7 @@ namespace DarCaftan.API.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
-                    b.Property<decimal>("TotalAmount")
+                    b.Property<decimal?>("TotalAmount")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
@@ -642,7 +645,7 @@ namespace DarCaftan.API.Migrations
             modelBuilder.Entity("DarCaftan.API.Entities.Catalog.ProductImage", b =>
                 {
                     b.HasOne("DarCaftan.API.Entities.Catalog.Product", "Product")
-                        .WithMany()
+                        .WithMany("Images")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -653,7 +656,7 @@ namespace DarCaftan.API.Migrations
             modelBuilder.Entity("DarCaftan.API.Entities.Catalog.ProductVariant", b =>
                 {
                     b.HasOne("DarCaftan.API.Entities.Catalog.Product", "Product")
-                        .WithMany()
+                        .WithMany("Variants")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -711,6 +714,13 @@ namespace DarCaftan.API.Migrations
                         .IsRequired();
 
                     b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("DarCaftan.API.Entities.Catalog.Product", b =>
+                {
+                    b.Navigation("Images");
+
+                    b.Navigation("Variants");
                 });
 #pragma warning restore 612, 618
         }
